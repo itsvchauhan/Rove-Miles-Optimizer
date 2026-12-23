@@ -32,14 +32,14 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 | --- | --- |
 | Ranking flights, hotels and gift cards by value per mile | Working, with sample prices |
 | Charts, route map and savings calculator | Working |
-| Synthetic routing | Drafted in code, not connected to the app |
-| Hidden city | Early draft, not connected to the app |
+| Synthetic routing | Working on sample fares, not connected to the app yet |
+| Hidden city | Working on sample fares, not connected to the app yet |
 
 The two routing ideas needed more flight data than the free Amadeus plan offered. Amadeus then closed that service in July 2026, so live flight and hotel lookups no longer work either.
 
 ## What I worked on
 
-- Designed and drafted synthetic routing and hidden city ([`main/unused.py`](main/unused.py))
+- Designed and built synthetic routing and hidden city ([`main/unused.py`](main/unused.py))
 - Built the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
 
 ## Built with
@@ -49,6 +49,25 @@ Python, Streamlit, pandas and SQLite, with flight data from Amadeus.
 <details>
 <summary><b>Run it yourself</b></summary>
 <br>
+
+Try the two routing ideas on sample fares. This needs nothing but Python:
+
+```bash
+python main/unused.py
+```
+
+```text
+Sample fares, not live prices
+
+SYNTHETIC ROUTING: JFK to LAX, one normal ticket is $420.00
+  Two tickets through YYZ (DL & AC): $310.00, saves $110.00
+  Two tickets through ORD (UA & AA): $460.00, no saving
+
+HIDDEN CITY: BOS to ORD, one normal ticket is $320.00
+  Ticket to YYZ, get off at ORD (UA): $240.00, saves $80.00
+```
+
+Run the full app:
 
 ```bash
 cd main
@@ -62,7 +81,7 @@ Each search has a built-in delay of about 20 seconds.
 | --- | --- |
 | [`main/app.py`](main/app.py) | The app itself |
 | [`main/algorithm.py`](main/algorithm.py) | Works out and ranks the value of each option |
-| [`main/unused.py`](main/unused.py) | Drafts of synthetic routing and hidden city |
+| [`main/unused.py`](main/unused.py) | Synthetic routing and hidden city |
 | [`main.py`](main.py) | Collected flight offers into CSV and SQLite ([guide](docs/DATA_COLLECTOR.md)) |
 
 </details>
