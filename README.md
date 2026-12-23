@@ -1,42 +1,50 @@
 <p align="center">
-  <img src="docs/flight-map.svg" alt="A map checks flights from New York to nearby airports, then further out, picks the best route in gold, and a plane flies it to Los Angeles." width="100%">
+  <img src="docs/route-map.svg" alt="A map checks flights from New York to nearby airports, then further out, picks the best route in gold, and a plane flies it to Los Angeles." width="100%">
 </p>
 
-**Rove Miles Optimizer tells you the best way to spend your airline miles.** Enter how many miles you have and where you want to go. It compares flights, hotels and gift cards, then ranks them by what each mile is worth.
+**Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
 
 Built by a team of three during the HUVTSP Rove internship, July to August 2025. This is my fork of the [original repo](https://github.com/TerminalX3/Rove_x3t-Internship).
 
-## The idea
+## 1. Synthetic routing
 
-A mile has no fixed price. The same 12,500 miles can buy a cheap ticket or an expensive one, so the more the ticket would have cost in cash, the more each mile is worth.
+Two separate tickets can cost less than one. Instead of searching only for a ticket from start to finish, you try different stops along the way, add up the two tickets and keep the cheapest pair. The second flight has to leave after the first one lands.
+
+<img src="docs/synthetic-routing.svg" alt="Example: one normal ticket costs 420 dollars. Two tickets through Stop A cost 460. Two tickets through Stop B cost 310, which saves 110 dollars." width="100%">
+
+## 2. Hidden city
+
+A longer flight can cost less than a shorter one. If a cheaper ticket to another city stops in the city you want, you can get off there and skip the last flight.
+
+<img src="docs/hidden-city.svg" alt="Example: a ticket to your city costs 320 dollars. A longer ticket that stops in your city costs 240, so you get off at the stop and save 80 dollars." width="100%">
+
+*Prices in both animations are examples. Many airlines don't allow hidden city tickets, and checked bags go to the final stop.*
+
+## Then: is it worth your miles?
+
+Once you have your options, the app ranks flights, hotels and gift cards by what each mile is worth. The more a ticket would have cost in cash, the more each mile gets you.
 
 <img src="docs/value.svg" alt="For the same 12,500 miles, a 189 dollar ticket is worth 1.51 cents a mile, a 249 dollar ticket 1.99 cents and a 312 dollar ticket 2.50 cents." width="100%">
 
-*These are sample fares from the app.*
+## What works today
 
-## What it does
+| Part | Status |
+| --- | --- |
+| Ranking flights, hotels and gift cards by value per mile | Working, with sample prices |
+| Charts, route map and savings calculator | Working |
+| Synthetic routing | Drafted in code, not connected to the app |
+| Hidden city | Early draft, not connected to the app |
 
-- Ranks flights, hotels and gift cards by value per mile
-- Shows the top three in each group and the best one overall
-- Presents results with charts, a route map and a savings calculator
-
-## Finding cheaper routes
-
-I also explored two ways to get to the same place for less. These are early experiments and aren't switched on in the app, because the free flight data didn't support them. Many airlines don't allow hidden-city tickets.
-
-<img src="docs/routes.svg" alt="Split ticket: buy two shorter flights separately. Hidden city: book a longer flight and get off at the stopover." width="100%">
+The two routing ideas needed more flight data than the free Amadeus plan offered. Amadeus then closed that service in July 2026, so live flight and hotel lookups no longer work either.
 
 ## What I worked on
 
-- The gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
-- The two cheaper-route experiments ([`main/unused.py`](main/unused.py))
+- Designed and drafted synthetic routing and hidden city ([`main/unused.py`](main/unused.py))
+- Built the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
 
 ## Built with
 
 Python, Streamlit, pandas and SQLite, with flight data from Amadeus.
-
-> [!NOTE]
-> The app uses sample prices, so results are for demonstration. The Amadeus service it was built on shut down in July 2026, so live lookups and hotel search no longer work.
 
 <details>
 <summary><b>Run it yourself</b></summary>
@@ -54,6 +62,7 @@ Each search has a built-in delay of about 20 seconds.
 | --- | --- |
 | [`main/app.py`](main/app.py) | The app itself |
 | [`main/algorithm.py`](main/algorithm.py) | Works out and ranks the value of each option |
+| [`main/unused.py`](main/unused.py) | Drafts of synthetic routing and hidden city |
 | [`main.py`](main.py) | Collected flight offers into CSV and SQLite ([guide](docs/DATA_COLLECTOR.md)) |
 
 </details>
