@@ -39,8 +39,9 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- Designed and built synthetic routing and hidden city ([`main/routing.py`](main/routing.py))
-- Built the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
+- **Route-finding algorithms:** engineered the search that finds and ranks cheaper trips by combining separate flights ([`main/routing.py`](main/routing.py))
+- **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
+- **Pitch:** presented the project to Rove's President
 
 ## Built with
 
