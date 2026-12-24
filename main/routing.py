@@ -5,7 +5,7 @@ Both searches take any client that works like Amadeus's flight offers search.
 Amadeus closed its self-service API in July 2026, so run this file on its own
 to try them with sample fares:
 
-    python unused.py
+    python routing.py
 '''
 
 from datetime import datetime, timedelta

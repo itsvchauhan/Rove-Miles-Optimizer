@@ -39,7 +39,7 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- Designed and built synthetic routing and hidden city ([`main/unused.py`](main/unused.py))
+- Designed and built synthetic routing and hidden city ([`main/routing.py`](main/routing.py))
 - Built the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
 
 ## Built with
@@ -53,7 +53,7 @@ Python, Streamlit, pandas and SQLite, with flight data from Amadeus.
 Try the two routing ideas on sample fares. This needs nothing but Python:
 
 ```bash
-python main/unused.py
+python main/routing.py
 ```
 
 ```text
@@ -81,8 +81,8 @@ Each search has a built-in delay of about 20 seconds.
 | --- | --- |
 | [`main/app.py`](main/app.py) | The app itself |
 | [`main/algorithm.py`](main/algorithm.py) | Works out and ranks the value of each option |
-| [`main/unused.py`](main/unused.py) | Synthetic routing and hidden city |
-| [`main.py`](main.py) | Collected flight offers into CSV and SQLite ([guide](docs/DATA_COLLECTOR.md)) |
+| [`main/routing.py`](main/routing.py) | Synthetic routing and hidden city |
+| [`data_collector.py`](data_collector.py) | Collected flight offers into CSV and SQLite ([guide](docs/DATA_COLLECTOR.md)) |
 
 </details>
 

@@ -49,7 +49,7 @@ pip install -r requirements.txt
 
 ### 4. Run the Script
 ```bash
-python main.py
+python data_collector.py
 ```
 
 ## What the Script Does
