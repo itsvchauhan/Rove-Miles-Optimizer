@@ -26,6 +26,23 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 <img src="docs/animations/value.svg" alt="For the same 12,500 miles, a 189 dollar ticket is worth 1.51 cents a mile, a 249 dollar ticket 1.99 cents and a 312 dollar ticket 2.50 cents." width="100%">
 
+## The app
+
+**Search.** Enter a route, a hotel city and your miles balance.
+
+<img src="docs/screenshots/search.png" alt="The search screen for JFK to LAX with a results summary" width="100%">
+
+**Ranked options.** Flights are ordered by what each mile is worth, in cents per mile (CPM).
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/top-flights.png" alt="Top three flight options with value, miles and cents per mile" width="100%"><br><sub>Best flight options</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/comparison-chart.png" alt="Bar chart comparing cents per mile for three flights" width="100%"><br><sub>Side-by-side comparison</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots are from a local run with the app's built-in sample prices.</sub>
+
 ## What works today
 
 | Part | Status |
