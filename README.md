@@ -39,7 +39,9 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- **Route-finding algorithms:** engineered the search that finds and ranks cheaper trips by combining separate flights ([`main/routing.py`](main/routing.py))
+- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips, with savings of up to $237 per trip ([`main/routing.py`](main/routing.py))
+- **Database:** helped design the SQL database, and wrote the code that saves flight data to it and reads it back
+- **Booking dashboard:** worked on the dashboard for comparing flights, hotels and gift cards by what each mile is worth, for a rewards program covering 140+ airlines, 200,000+ hotels and 7,000+ merchants
 - **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
 - **Pitch:** presented the project to Rove's President
 
