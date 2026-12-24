@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/route-map.svg" alt="A map checks flights from New York to nearby airports, then further out, picks the best route in gold, and a plane flies it to Los Angeles." width="100%">
+  <img src="docs/animations/route-map.svg" alt="A map checks flights from New York to nearby airports, then further out, picks the best route in gold, and a plane flies it to Los Angeles." width="100%">
 </p>
 
 **Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
@@ -10,13 +10,13 @@ Built by a team of three during the HUVTSP Rove internship, July to August 2025.
 
 Two separate tickets can cost less than one. Instead of searching only for a ticket from start to finish, you try different stops along the way, add up the two tickets and keep the cheapest pair. The second flight has to leave after the first one lands.
 
-<img src="docs/synthetic-routing.svg" alt="Example: one normal ticket costs 420 dollars. Two tickets through Stop A cost 460. Two tickets through Stop B cost 310, which saves 110 dollars." width="100%">
+<img src="docs/animations/synthetic-routing.svg" alt="Example: one normal ticket costs 420 dollars. Two tickets through Stop A cost 460. Two tickets through Stop B cost 310, which saves 110 dollars." width="100%">
 
 ## 2. Hidden city
 
 A longer flight can cost less than a shorter one. If a cheaper ticket to another city stops in the city you want, you can get off there and skip the last flight.
 
-<img src="docs/hidden-city.svg" alt="Example: a ticket to your city costs 320 dollars. A longer ticket that stops in your city costs 240, so you get off at the stop and save 80 dollars." width="100%">
+<img src="docs/animations/hidden-city.svg" alt="Example: a ticket to your city costs 320 dollars. A longer ticket that stops in your city costs 240, so you get off at the stop and save 80 dollars." width="100%">
 
 *Prices in both animations are examples. Many airlines don't allow hidden city tickets, and checked bags go to the final stop.*
 
@@ -24,7 +24,7 @@ A longer flight can cost less than a shorter one. If a cheaper ticket to another
 
 Once you have your options, the app ranks flights, hotels and gift cards by what each mile is worth. The more a ticket would have cost in cash, the more each mile gets you.
 
-<img src="docs/value.svg" alt="For the same 12,500 miles, a 189 dollar ticket is worth 1.51 cents a mile, a 249 dollar ticket 1.99 cents and a 312 dollar ticket 2.50 cents." width="100%">
+<img src="docs/animations/value.svg" alt="For the same 12,500 miles, a 189 dollar ticket is worth 1.51 cents a mile, a 249 dollar ticket 1.99 cents and a 312 dollar ticket 2.50 cents." width="100%">
 
 ## What works today
 
