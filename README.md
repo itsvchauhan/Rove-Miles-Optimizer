@@ -4,7 +4,7 @@
 
 **Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
 
-Built by a team of three during the HUVTSP Rove internship, July to August 2025. This is my fork of the [original repo](https://github.com/TerminalX3/Rove_x3t-Internship).
+Built by a team of three during the HUVTSP Rove internship.
 
 ## 1. Synthetic routing
 
