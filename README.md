@@ -36,9 +36,9 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 <img src="docs/screenshots/search.png" alt="Search results for JFK to LAX: a best overall value, three flights and three hotels ranked by cents per mile" width="100%">
 
-**Analysis.** Compare the options in a chart, see the route on a map and look at how the values spread.
+**Analysis.** Compare the options in a chart and see the route on a map.
 
-<img src="docs/screenshots/analysis.png" alt="The analysis page with a comparison chart, a route map from New York to Los Angeles and two detail charts" width="100%">
+<img src="docs/screenshots/analysis.png" alt="The analysis page with a comparison chart and a route map from New York to Los Angeles" width="100%">
 
 **Calculator.** Check how much you save by paying with miles instead of cash.
 
