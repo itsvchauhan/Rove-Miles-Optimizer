@@ -2,7 +2,7 @@
   <img src="docs/animations/route-map.svg" alt="A map checks flights from New York to nearby airports, then further out, picks the best route in gold, and a plane flies it to Los Angeles." width="100%">
 </p>
 
-**Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
+Rove is a travel rewards program: its miles can be spent on flights, hotels or gift cards. **Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
 
 Built by a team of three during the HUVTSP Rove internship.
 
@@ -11,6 +11,10 @@ Built by a team of three during the HUVTSP Rove internship.
 Two separate tickets can cost less than one. Instead of searching only for a ticket from start to finish, you try different stops along the way, add up the two tickets and keep the cheapest pair. The second flight has to leave after the first one lands.
 
 <img src="docs/animations/synthetic-routing.svg" alt="Example: one normal ticket costs 420 dollars. Two tickets through Stop A cost 460. Two tickets through Stop B cost 310, which saves 110 dollars." width="100%">
+
+*Separate tickets aren't protected. If the first flight is late and you miss the second, you may have to buy a new one.*
+
+**How the search is limited.** It tries nine airports, looks at up to 10 offers for each flight and leaves at least 2 hours between separate tickets. Both flights are searched on the same date, so it misses overnight connections.
 
 ## 2. Hidden city
 
@@ -50,7 +54,7 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 [`data_collector.py`](data_collector.py) gathered flight offers from Amadeus into a CSV file and a SQLite database. It searches four routes (Madrid to Barcelona, New York to Los Angeles, Berlin to Paris and London to San Francisco) for every day from August 1 to September 1, 2025, pausing between requests to stay within the limits. It records prices, airlines, times and dates, then prints totals by route and airline.
 
-It ran against Amadeus's test system, so the prices it returned were not real fares.
+This was a one-time snapshot from 2025. It ran against Amadeus's test system, so the prices it returned were not real fares.
 
 ## What works today
 
@@ -61,11 +65,11 @@ It ran against Amadeus's test system, so the prices it returned were not real fa
 | Synthetic routing | Working on sample fares, not connected to the app yet |
 | Hidden city | Working on sample fares, not connected to the app yet |
 
-The two routing ideas needed more flight data than the free Amadeus plan offered. Amadeus then closed that service in July 2026, so live flight and hotel lookups no longer work either.
+The two routing ideas needed more flight data than the free Amadeus plan offered. Amadeus then closed that service in July 2026, so live flight and hotel lookups no longer work either. Both routing searches accept any flight data client that behaves like Amadeus's, so another provider could be plugged in.
 
 ## What I worked on
 
-- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips, with savings of up to $237 per trip ([`main/routing.py`](main/routing.py))
+- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). One example we presented saved $237 on a trip (separate from the made-up sample fares below)
 - **Database:** helped design the SQL database, and wrote the code that saves flight data to it and reads it back
 - **Booking dashboard:** worked on the dashboard for comparing flights, hotels and gift cards by what each mile is worth, for a rewards program covering 140+ airlines, 200,000+ hotels and 7,000+ merchants
 - **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
@@ -104,7 +108,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Each search has a built-in delay of about 20 seconds.
+The app waits 20 to 25 seconds on each flight and hotel search on purpose, to imitate a live service while it runs on sample data.
 
 | File | What it does |
 | --- | --- |
