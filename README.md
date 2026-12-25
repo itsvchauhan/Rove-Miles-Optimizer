@@ -43,6 +43,12 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 <sub>Screenshots are from a local run with the app's built-in sample prices.</sub>
 
+## The flight data collector
+
+[`data_collector.py`](data_collector.py) gathered flight offers from Amadeus into a CSV file and a SQLite database. It searches four routes (Madrid to Barcelona, New York to Los Angeles, Berlin to Paris and London to San Francisco) for every day from August 1 to September 1, 2025, pausing between requests to stay within the limits. It records prices, airlines, times and dates, then prints totals by route and airline.
+
+It ran against Amadeus's test system, so the prices it returned were not real fares.
+
 ## What works today
 
 | Part | Status |
@@ -102,7 +108,7 @@ Each search has a built-in delay of about 20 seconds.
 | [`main/app.py`](main/app.py) | The app itself |
 | [`main/algorithm.py`](main/algorithm.py) | Works out and ranks the value of each option |
 | [`main/routing.py`](main/routing.py) | Synthetic routing and hidden city |
-| [`data_collector.py`](data_collector.py) | Collected flight offers into CSV and SQLite ([guide](docs/DATA_COLLECTOR.md)) |
+| [`data_collector.py`](data_collector.py) | Collected flight offers into CSV and SQLite |
 
 </details>
 
