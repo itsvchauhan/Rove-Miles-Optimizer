@@ -28,18 +28,21 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 ## The app
 
-**Search.** Enter a route, a hotel city and your miles balance.
+**Home.** Set your miles balance and filters on the left, then pick a tab.
 
-<img src="docs/screenshots/search.png" alt="The search screen for JFK to LAX with a results summary" width="100%">
+<img src="docs/screenshots/home.png" alt="The home screen with quick settings and an overview of how the app works" width="100%">
 
-**Ranked options.** Flights are ordered by what each mile is worth, in cents per mile (CPM).
+**Search.** Enter a route, a hotel city and dates. Flights and hotels come back ranked by what each mile is worth, in cents per mile (CPM).
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/top-flights.png" alt="Top three flight options with value, miles and cents per mile" width="100%"><br><sub>Best flight options</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/comparison-chart.png" alt="Bar chart comparing cents per mile for three flights" width="100%"><br><sub>Side-by-side comparison</sub></td>
-  </tr>
-</table>
+<img src="docs/screenshots/search.png" alt="Search results for JFK to LAX: a best overall value, three flights and three hotels ranked by cents per mile" width="100%">
+
+**Analysis.** Compare the options in a chart, see the route on a map and look at how the values spread.
+
+<img src="docs/screenshots/analysis.png" alt="The analysis page with a comparison chart, a route map from New York to Los Angeles and two detail charts" width="100%">
+
+**Calculator.** Check how much you save by paying with miles instead of cash.
+
+<img src="docs/screenshots/calculator.png" alt="The savings calculator showing 250 dollars saved on a 500 dollar fare" width="100%">
 
 <sub>Screenshots are from a local run with the app's built-in sample prices.</sub>
 
