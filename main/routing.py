@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Dict, List
 
 # airports to try as a stop (synthetic routing) or as a further city (hidden city)
-STOPOVERS = ['JFK', 'LHR', 'CDG', 'YYZ', 'FRA', 'DXB', 'AMS', 'ORD', 'BCN']
+STOPOVERS = ['JFK', 'LHR', 'CDG', 'YYZ', 'FRA', 'DXB', 'AMS', 'ORD', 'BCN', 'EWR', 'MUC']
 
 # separate tickets mean checking in again, so leave time between the two flights
 MIN_CONNECTION = timedelta(hours=2)
@@ -143,13 +143,18 @@ def sample_offer(price: float, airline: str, *segments) -> Dict:
 
 
 class SampleAmadeus:
-    """Stands in for the Amadeus client. The fares are made up."""
+    """Stands in for the Amadeus client.
+
+    The first group of fares is made up. The second group uses prices our team
+    found in July 2025, with made-up airlines and flight times.
+    """
 
     def __init__(self):
         self.shopping = SimpleNamespace(flight_offers_search=self)
 
     def get(self, originLocationCode, destinationLocationCode, departureDate, adults=1, max=10):
         day = departureDate
+        next_day = (datetime.fromisoformat(day) + timedelta(days=1)).date().isoformat()
         offers = {
             ('JFK', 'LAX'): [sample_offer(420, 'AA', ('JFK', f'{day}T09:00:00', 'LAX', f'{day}T12:15:00', 'PT6H15M'))],
             ('JFK', 'ORD'): [sample_offer(210, 'UA', ('JFK', f'{day}T08:00:00', 'ORD', f'{day}T09:45:00', 'PT2H45M'))],
@@ -159,7 +164,16 @@ class SampleAmadeus:
             ('BOS', 'ORD'): [sample_offer(320, 'UA', ('BOS', f'{day}T08:00:00', 'ORD', f'{day}T10:00:00', 'PT3H'))],
             ('BOS', 'YYZ'): [sample_offer(240, 'UA',
                                           ('BOS', f'{day}T08:00:00', 'ORD', f'{day}T10:00:00', 'PT3H'),
-                                          ('ORD', f'{day}T11:00:00', 'YYZ', f'{day}T13:30:00', 'PT1H30M'))]
+                                          ('ORD', f'{day}T11:00:00', 'YYZ', f'{day}T13:30:00', 'PT1H30M'))],
+
+            # Prices from our July 2025 research
+            ('LAX', 'LIS'): [sample_offer(501, 'AA', ('LAX', f'{day}T09:00:00', 'LIS', f'{next_day}T04:30:00', 'PT11H30M'))],
+            ('LAX', 'EWR'): [sample_offer(62, 'UA', ('LAX', f'{day}T06:00:00', 'EWR', f'{day}T14:30:00', 'PT5H30M'))],
+            ('EWR', 'LIS'): [sample_offer(228, 'TP', ('EWR', f'{day}T17:00:00', 'LIS', f'{next_day}T04:50:00', 'PT6H50M'))],
+            ('DEN', 'IST'): [sample_offer(639, 'TK', ('DEN', f'{day}T08:00:00', 'IST', f'{next_day}T05:00:00', 'PT12H'))],
+            ('DEN', 'MUC'): [sample_offer(402, 'TK',
+                                          ('DEN', f'{day}T08:00:00', 'IST', f'{next_day}T05:00:00', 'PT12H'),
+                                          ('IST', f'{next_day}T07:00:00', 'MUC', f'{next_day}T08:40:00', 'PT2H40M'))]
         }
         return SimpleNamespace(data=offers.get((originLocationCode, destinationLocationCode), [])[:max])
 
@@ -170,22 +184,35 @@ def compare(price: float, normal: float) -> str:
     return f"${price:.2f}, no saving"
 
 
-def main():
-    amadeus = SampleAmadeus()
-    day = '2027-05-01'
-    print("Sample fares, not live prices\n")
-
-    normal = float(search_offers(amadeus, 'JFK', 'LAX', day)[0]['price']['total'])
-    print(f"SYNTHETIC ROUTING: JFK to LAX, one normal ticket is ${normal:.2f}")
-    for flight in find_synthetic_routes(amadeus, 'JFK', 'LAX', day):
+def show_synthetic(amadeus, origin: str, destination: str, day: str):
+    normal = float(search_offers(amadeus, origin, destination, day)[0]['price']['total'])
+    print(f"SYNTHETIC ROUTING: {origin} to {destination}, one normal ticket is ${normal:.2f}")
+    for flight in find_synthetic_routes(amadeus, origin, destination, day):
         print(f"  Two tickets through {flight['stopover']} ({flight['airline']}): "
               f"{compare(flight['price'], normal)}")
 
-    normal = float(search_offers(amadeus, 'BOS', 'ORD', day)[0]['price']['total'])
-    print(f"\nHIDDEN CITY: BOS to ORD, one normal ticket is ${normal:.2f}")
-    for flight in find_hidden_city_flights(amadeus, 'BOS', 'ORD', day):
-        print(f"  Ticket to {flight['final_destination']}, get off at ORD ({flight['airline']}): "
+
+def show_hidden_city(amadeus, origin: str, destination: str, day: str):
+    normal = float(search_offers(amadeus, origin, destination, day)[0]['price']['total'])
+    print(f"HIDDEN CITY: {origin} to {destination}, one normal ticket is ${normal:.2f}")
+    for flight in find_hidden_city_flights(amadeus, origin, destination, day):
+        print(f"  Ticket to {flight['final_destination']}, get off at {destination} ({flight['airline']}): "
               f"{compare(flight['price'], normal)}")
+
+
+def main():
+    amadeus = SampleAmadeus()
+    day = '2027-05-01'
+
+    print("Sample fares, not live prices\n")
+    show_synthetic(amadeus, 'JFK', 'LAX', day)
+    print()
+    show_hidden_city(amadeus, 'BOS', 'ORD', day)
+
+    print("\nPrices from our July 2025 research, with made-up airlines and times\n")
+    show_synthetic(amadeus, 'LAX', 'LIS', day)
+    print()
+    show_hidden_city(amadeus, 'DEN', 'IST', day)
 
 
 if __name__ == "__main__":

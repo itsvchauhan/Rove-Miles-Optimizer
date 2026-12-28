@@ -14,7 +14,7 @@ Two separate tickets can cost less than one. Instead of searching only for a tic
 
 *Separate tickets aren't protected. If the first flight is late and you miss the second, you may have to buy a new one.*
 
-**How the search is limited.** It tries nine airports, looks at up to 10 offers for each flight and leaves at least 2 hours between separate tickets. Both flights are searched on the same date, so it misses overnight connections.
+**How the search is limited.** It tries 11 airports, looks at up to 10 offers for each flight and leaves at least 2 hours between separate tickets. Both flights are searched on the same date, so it misses overnight connections.
 
 ## 2. Hidden city
 
@@ -26,7 +26,7 @@ A longer flight can cost less than a shorter one. If a cheaper ticket to another
 
 ## The best two examples we found
 
-Our team found these by hand while researching both ideas in July 2025.
+Found in our July 2025 fare research. **Given the same prices, our routing code picks the same two routes.**
 
 | | Synthetic routing | Hidden city |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). The [best two examples we found](#the-best-two-examples-we-found) saved $211 and $237. They are separate from the made-up sample fares below
+- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). The [best two examples we found](#the-best-two-examples-we-found) saved $211 and $237. They are separate from the made-up sample fares in the demo below
 - **Database:** helped design the SQL database, and wrote the code that saves flight data to it and reads it back
 - **Booking dashboard:** worked on the dashboard for comparing flights, hotels and gift cards by what each mile is worth, for a rewards program covering 140+ airlines, 200,000+ hotels and 7,000+ merchants
 - **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
@@ -99,7 +99,7 @@ Python, Streamlit, pandas and SQLite, with flight data from Amadeus.
 <summary><b>Run it yourself</b></summary>
 <br>
 
-Try the two routing ideas on sample fares. This needs nothing but Python:
+Try the two routing ideas on made-up sample fares, then on the prices from our two best examples. This needs nothing but Python:
 
 ```bash
 python main/routing.py
@@ -114,6 +114,14 @@ SYNTHETIC ROUTING: JFK to LAX, one normal ticket is $420.00
 
 HIDDEN CITY: BOS to ORD, one normal ticket is $320.00
   Ticket to YYZ, get off at ORD (UA): $240.00, saves $80.00
+
+Prices from our July 2025 research, with made-up airlines and times
+
+SYNTHETIC ROUTING: LAX to LIS, one normal ticket is $501.00
+  Two tickets through EWR (UA & TP): $290.00, saves $211.00
+
+HIDDEN CITY: DEN to IST, one normal ticket is $639.00
+  Ticket to MUC, get off at IST (TK): $402.00, saves $237.00
 ```
 
 Run the full app:
