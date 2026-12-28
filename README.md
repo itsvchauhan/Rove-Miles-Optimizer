@@ -32,7 +32,7 @@ Our team found these by hand while researching both ideas in July 2025.
 | --- | --- | --- |
 | **Trip** | Los Angeles to Lisbon | Denver to Istanbul |
 | **Normal price** | $501 | $639 |
-| **Cheaper way** | $290 ($62 + $228) | $402 |
+| **Cheaper way** | $290 (62 + 228) | $402 |
 | **How** | Two separate tickets through Newark | One ticket to Munich through Istanbul, getting off in Istanbul and skipping the last flight |
 | **Saved** | **$211** | **$237** |
 
