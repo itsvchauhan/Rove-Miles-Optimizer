@@ -4,7 +4,7 @@
 
 Rove is a travel rewards program: its miles can be spent on flights, hotels or gift cards. **Rove Miles Optimizer is about finding cheaper ways to fly.** It is built around two ideas that normal flight searches don't show you: **synthetic routing** and **hidden city** tickets. It then works out which option gives you the most for your airline miles.
 
-Built by a team of three during the HUVTSP Rove internship.
+Built by a team of seven during the HUVTSP Rove internship.
 
 ## 1. Synthetic routing
 
@@ -54,7 +54,11 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 [`data_collector.py`](data_collector.py) gathered flight offers from Amadeus into a CSV file and a SQLite database. It searches four routes (Madrid to Barcelona, New York to Los Angeles, Berlin to Paris and London to San Francisco) for every day from August 1 to September 1, 2025, pausing between requests to stay within the limits. It records prices, airlines, times and dates, then prints totals by route and airline.
 
-This was a one-time snapshot from 2025. It ran against Amadeus's test system, so the prices it returned were not real fares.
+**One run made 128 searches and stored 5,634 flight offers from 37 airlines.**
+
+<img src="docs/screenshots/flight-database.png" alt="Part of the stored flight data: London to San Francisco offers for August 1, 2025, with airports, times, airline, flight number, aircraft and price" width="100%">
+
+This was a one-time snapshot from July 24, 2025. It ran against Amadeus's test system, so the prices it returned were not real fares.
 
 ## What works today
 
@@ -69,7 +73,7 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). One example we presented saved $237 on a trip (separate from the made-up sample fares below)
+- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). In the examples our team found by hand, two separate tickets from Los Angeles to Lisbon saved $211 ($290 instead of $501), and a hidden city ticket from Denver to Istanbul saved $237 ($402 instead of $639). These are separate from the made-up sample fares below
 - **Database:** helped design the SQL database, and wrote the code that saves flight data to it and reads it back
 - **Booking dashboard:** worked on the dashboard for comparing flights, hotels and gift cards by what each mile is worth, for a rewards program covering 140+ airlines, 200,000+ hotels and 7,000+ merchants
 - **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
@@ -121,4 +125,4 @@ The app waits 20 to 25 seconds on each flight and hotel search on purpose, to im
 
 ## Team
 
-[Sumedh K.](https://github.com/TerminalX3), [ABasa08](https://github.com/ABasa08) and [Vansh Chauhan](https://github.com/itsvchauhan)
+[Sumedh K.](https://github.com/TerminalX3), [ABasa08](https://github.com/ABasa08), [Vansh Chauhan](https://github.com/itsvchauhan) and four other teammates
