@@ -24,6 +24,18 @@ A longer flight can cost less than a shorter one. If a cheaper ticket to another
 
 *Prices in both animations are examples. Many airlines don't allow hidden city tickets, and checked bags go to the final stop.*
 
+## The best two examples we found
+
+Our team found these by hand while researching both ideas in July 2025.
+
+| | Synthetic routing | Hidden city |
+| --- | --- | --- |
+| **Trip** | Los Angeles to Lisbon | Denver to Istanbul |
+| **Normal price** | $501 | $639 |
+| **Cheaper way** | $290 ($62 + $228) | $402 |
+| **How** | Two separate tickets through Newark | One ticket to Munich through Istanbul, getting off in Istanbul and skipping the last flight |
+| **Saved** | **$211** | **$237** |
+
 ## Then: is it worth your miles?
 
 Once you have your options, the app ranks flights, hotels and gift cards by what each mile is worth. The more a ticket would have cost in cash, the more each mile gets you.
@@ -73,7 +85,7 @@ The two routing ideas needed more flight data than the free Amadeus plan offered
 
 ## What I worked on
 
-- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). In the examples our team found by hand, two separate tickets from Los Angeles to Lisbon saved $211 ($290 instead of $501), and a hidden city ticket from Denver to Istanbul saved $237 ($402 instead of $639). These are separate from the made-up sample fares below
+- **Synthetic routing and hidden city:** helped write the search and optimization algorithms behind both. They combine separate flights, check every stop along the way and rank the cheapest trips ([`main/routing.py`](main/routing.py)). The [best two examples we found](#the-best-two-examples-we-found) saved $211 and $237. They are separate from the made-up sample fares below
 - **Database:** helped design the SQL database, and wrote the code that saves flight data to it and reads it back
 - **Booking dashboard:** worked on the dashboard for comparing flights, hotels and gift cards by what each mile is worth, for a rewards program covering 140+ airlines, 200,000+ hotels and 7,000+ merchants
 - **Miles calculator:** worked on the gift card and value-per-mile calculator ([`CPM.py`](CPM.py))
