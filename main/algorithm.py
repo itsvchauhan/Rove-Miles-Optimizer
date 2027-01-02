@@ -8,7 +8,17 @@ from dotenv import load_dotenv
 import time
 import random
 
+from conversion import ROVE_FLIGHT_CPM, hotel_awards, rank_ways_to_pay, sample_flight_awards
+
 load_dotenv()
+
+def describe_payment(option: Dict) -> str:
+    """How to pay for an option, e.g. 'Transfer to JetBlue TrueBlue, plus $6.00 in taxes'."""
+    if option['pay_with'] == 'Book with Rove':
+        return 'Book directly with Rove'
+    text = f"Transfer to {option['pay_with']}"
+    return f"{text}, plus ${option['taxes']:.2f} in taxes" if option['taxes'] else text
+
 
 class RedemptionOptimizer:
     def __init__(self):
@@ -40,6 +50,8 @@ class RedemptionOptimizer:
             'luxury': 2.25   # 2.25 cents per mile for luxury hotels
         }
         
+        # Rove miles EARNED per $1 spent on each gift card. These are not redemption
+        # prices, so they can't be used to work out what a mile is worth
         self.gift_card_rates = {
             'giftcards.com': 4, 'visa gift card': 4, 'mastercard gift card': 4, 'airbnb gift card': 4,
             'doordash gift card': 4, 'uber gift card': 4, 'uber eats gift card': 4, 'starbucks gift card': 4,
@@ -251,7 +263,7 @@ class RedemptionOptimizer:
 
     def _realistic_mock_hotel_offers(self, city_code: str, check_in_date: str, check_out_date: str) -> List[Dict]:
         """Provide realistic mock hotel data mirroring Amadeus API response structure."""
-        # 10 realistic hotel options with varied prices, ratings, and categories
+        # 12 realistic hotel options with varied prices, ratings, and categories
         realistic_hotels = [
             {"name": "Holiday Inn Express", "price": 89.0, "currency": "USD", "rating": 3.2, "category": "economy", "chain": "IHG"},
             {"name": "Comfort Inn & Suites", "price": 112.0, "currency": "USD", "rating": 3.5, "category": "economy", "chain": "CHOICE"},
@@ -263,6 +275,8 @@ class RedemptionOptimizer:
             {"name": "W Hotel", "price": 425.0, "currency": "USD", "rating": 4.7, "category": "luxury", "chain": "MARRIOTT"},
             {"name": "The Ritz-Carlton", "price": 589.0, "currency": "USD", "rating": 4.9, "category": "luxury", "chain": "MARRIOTT"},
             {"name": "Four Seasons Hotel", "price": 725.0, "currency": "USD", "rating": 4.9, "category": "luxury", "chain": "FOUR_SEASONS"},
+            {"name": "Novotel", "price": 210.0, "currency": "USD", "rating": 4.2, "category": "mid_scale", "chain": "ACCOR"},
+            {"name": "Sofitel", "price": 395.0, "currency": "USD", "rating": 4.6, "category": "luxury", "chain": "ACCOR"},
         ]
 
         hotels = []
@@ -276,20 +290,6 @@ class RedemptionOptimizer:
                 'chain': hotel['chain']
             })
         return hotels
-    
-    def get_city_code(self, city_name: str) -> str:
-        """Get the IATA city code for a given city name"""
-        try:
-            response = self.amadeus.reference_data.locations.get(
-                keyword=city_name,
-                subType="CITY"
-            )
-            if response.data:
-                return response.data[0]['iataCode']
-            return None
-        except Exception as e:
-            print(f"Error getting city code for {city_name}: {e}")
-            return None
     
     def calculate_route_type(self, origin: str, destination: str) -> str:
         us_airports = ['JFK', 'LAX', 'ORD', 'DFW', 'ATL', 'SFO', 'BOS', 'SEA', 'DCA', 'IAD']
@@ -305,11 +305,6 @@ class RedemptionOptimizer:
         else:
             return 'short_haul'
     
-    def calculate_value_per_mile(self, cash_price: float, miles_required: int) -> float:
-        if miles_required == 0:
-            return 0
-        return (cash_price / miles_required) * 100
-    
     def get_award_miles_required(self, origin: str, destination: str, cabin_class: str) -> int:
         route_type = self.calculate_route_type(origin, destination)
         cabin = cabin_class.lower() if cabin_class else 'economy'
@@ -323,61 +318,62 @@ class RedemptionOptimizer:
             
         return self.award_charts[route_type][cabin]
     
+    def build_option(self, kind: str, description: str, cash_price: float, ways: List[Dict], details: Dict) -> Dict:
+        """One flight or hotel, paid for in the best way found."""
+        best = ways[0]
+        return {
+            'type': kind,
+            'description': description,
+            'cash_value': cash_price,
+            'miles_required': best['rove_miles'],
+            'taxes': best['taxes'],
+            'pay_with': best['program'],
+            'cpm': best['cpm'],
+            'ways_to_pay': ways,
+            'details': details
+        }
+
     def analyze_flight_redemptions(self, user_miles: int, origin: str, 
                                   destination: str, departure_date: str) -> List[Dict]:
         flights = self.gather_flight_data(origin, destination, departure_date)
         redemption_options = []
         
+        international = self.calculate_route_type(origin, destination) == 'international'
+
         for flight in flights:
-            miles_required = self.get_award_miles_required(origin, destination, flight['cabin'])
-            
-            if miles_required <= user_miles:
-                cpm = self.calculate_value_per_mile(flight['price'], miles_required)
-                
-                redemption_options.append({
-                    'type': 'flight',
-                    'description': f"{flight['airline']} {flight['cabin']} class",
-                    'cash_value': flight['price'],
-                    'miles_required': miles_required,
-                    'cpm': cpm,
-                    'details': {
+            chart_price = self.get_award_miles_required(origin, destination, flight['cabin'])
+            awards = sample_flight_awards(flight['airline'], chart_price, international)
+            ways = rank_ways_to_pay(flight['price'], awards, user_miles, ROVE_FLIGHT_CPM)
+
+            if ways:
+                redemption_options.append(self.build_option(
+                    'flight', f"{flight['airline']} {flight['cabin']} class", flight['price'], ways, {
                         'origin': origin,
                         'destination': destination,
                         'date': departure_date,
                         'duration': flight['duration'],
                         'airline': flight['airline'],
                         'cabin': flight['cabin']
-                    }
-                })
+                    }))
         
         return redemption_options
     
     def analyze_hotel_redemptions(self, user_miles: int, city_name: str, 
                                  check_in_date: str, check_out_date: str) -> List[Dict]:
         """Analyze hotel redemption options"""
-        city_code = self.get_city_code(city_name)
-        if not city_code:
-            return []
-        
-        hotels = self.gather_hotel_data(city_code, check_in_date, check_out_date)
+        # The sample hotels are the same for every city, so no city lookup is needed
+        hotels = self.gather_hotel_data(city_name, check_in_date, check_out_date)
         redemption_options = []
         
         for hotel in hotels:
-            # Calculate miles required based on hotel category (cents per mile)
+            # Booking through Rove costs miles based on the hotel's category
             cpm_rate = self.hotel_redemption_rates[hotel['category']]
-            # For hotels: miles = price / (cpm_rate / 100)
-            miles_required = int(hotel['price'] / (cpm_rate / 100))
-            
-            if miles_required <= user_miles:
-                cpm = cpm_rate  # Use the fixed CPM rate for hotels
-                
-                redemption_options.append({
-                    'type': 'hotel',
-                    'description': f"{hotel['name']} ({hotel['category'].replace('_', ' ').title()})",
-                    'cash_value': hotel['price'],
-                    'miles_required': miles_required,
-                    'cpm': cpm,
-                    'details': {
+            awards = hotel_awards(hotel['chain'], hotel['price'])
+            ways = rank_ways_to_pay(hotel['price'], awards, user_miles, cpm_rate)
+
+            if ways:
+                redemption_options.append(self.build_option(
+                    'hotel', f"{hotel['name']} ({hotel['category'].replace('_', ' ').title()})", hotel['price'], ways, {
                         'hotel_name': hotel['name'],
                         'category': hotel['category'],
                         'rating': hotel['rating'],
@@ -385,33 +381,16 @@ class RedemptionOptimizer:
                         'check_in': check_in_date,
                         'check_out': check_out_date,
                         'city': city_name
-                    }
-                })
+                    }))
         
         return redemption_options
     
     def analyze_gift_card_redemptions(self, user_miles: int) -> List[Dict]:
-        redemption_options = []
-        
-        for brand, miles_per_dollar in self.gift_card_rates.items():
-            max_value = user_miles / miles_per_dollar
-            if max_value >= 25:
-                cpm = self.calculate_value_per_mile(max_value, user_miles)
-                
-                redemption_options.append({
-                    'type': 'gift_card',
-                    'description': f"{brand.title()}",
-                    'cash_value': max_value,
-                    'miles_required': user_miles,
-                    'cpm': cpm,
-                    'details': {
-                        'brand': brand.title(),
-                        'miles_per_dollar': miles_per_dollar,
-                        'max_amount': f"${max_value:.2f}"
-                    }
-                })
-        
-        return redemption_options
+        """Empty until we know what Rove charges in miles for a gift card.
+
+        gift_card_rates only has the miles you earn for buying one.
+        """
+        return []
     
     def optimize_redemption(self, user_miles: int, origin: str = None, 
                            destination: str = None, departure_date: str = None,
@@ -475,6 +454,7 @@ class RedemptionOptimizer:
                 'flight_options': len(flight_options),
                 'hotel_options': len(hotel_options),
                 'gift_card_options': len(gift_card_options),
+                'ways_to_pay': sum(len(opt.get('ways_to_pay', [])) for opt in all_options),
                 'average_cpm': sum(opt['cpm'] for opt in all_options) / len(all_options) if all_options else 0
             }
         }
@@ -488,10 +468,12 @@ class RedemptionOptimizer:
         if best_option['type'] == 'flight':
             return (f"BEST OVERALL VALUE: Redeem {best_option['miles_required']:,} miles for a "
                    f"{best_option['description']} flight worth ${best_option['cash_value']:.2f}. "
+                   f"{describe_payment(best_option)}. "
                    f"This gives you {best_option['cpm']:.2f} cents per mile in value.")
         elif best_option['type'] == 'hotel':
             return (f"BEST OVERALL VALUE: Redeem {best_option['miles_required']:,} miles for a "
                    f"{best_option['description']} hotel stay worth ${best_option['cash_value']:.2f}. "
+                   f"{describe_payment(best_option)}. "
                    f"This gives you {best_option['cpm']:.2f} cents per mile in value.")
         else:
             return (f"BEST OVERALL VALUE: Redeem your {user_miles:,} miles for a "
@@ -552,7 +534,8 @@ def main():
         for i, option in enumerate(result['top_options_by_category']['flights'], 1):
             print(f"\n{i}. {option['description']}")
             print(f"   Value: ${option['cash_value']:.2f}")
-            print(f"   Miles: {option['miles_required']:,}")
+            print(f"   Rove miles: {option['miles_required']:,}")
+            print(f"   How: {describe_payment(option)}")
             print(f"   CPM: {option['cpm']:.2f} cents/mile")
             if 'details' in option and 'duration' in option['details']:
                 print(f"   Duration: {option['details']['duration']}")
@@ -565,7 +548,8 @@ def main():
         for i, option in enumerate(result['top_options_by_category']['hotels'], 1):
             print(f"\n{i}. {option['description']}")
             print(f"   Value: ${option['cash_value']:.2f}")
-            print(f"   Miles: {option['miles_required']:,}")
+            print(f"   Rove miles: {option['miles_required']:,}")
+            print(f"   How: {describe_payment(option)}")
             print(f"   CPM: {option['cpm']:.2f} cents/mile")
             if 'details' in option and 'rating' in option['details']:
                 print(f"   Rating: {option['details']['rating']}")

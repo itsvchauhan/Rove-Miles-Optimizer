@@ -15,7 +15,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 # Import the RedemptionOptimizer from algorithm.py
 try:
-    from algorithm import RedemptionOptimizer
+    from algorithm import RedemptionOptimizer, describe_payment
 except ImportError:
     st.error("Could not import RedemptionOptimizer. Please ensure algorithm.py is in the same directory.")
     st.stop()
@@ -361,7 +361,7 @@ def main():
     st.markdown("""
     <div class="main-header">
         <h1>✈️ Rove Miles Redemption Optimizer</h1>
-        <p>Find the best value for your miles across flights, hotels, and gift cards</p>
+        <p>Find the best value for your miles across flights and hotels</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -387,7 +387,6 @@ def main():
         st.subheader("🔎 Search Options")
         search_flights = st.checkbox("Search Flights", value=True)
         search_hotels = st.checkbox("Search Hotels", value=True)
-        search_gift_cards = st.checkbox("Search Gift Cards", value=True)
     
     # Main content area
     tab1, tab2, tab3, tab4, tab5 = st.tabs(["🏠 Home", "✈️ Search", "📊 Analysis", "💰 Calculator", "💬 Feedback"])
@@ -400,7 +399,8 @@ def main():
         with col1:
             st.markdown("""
             ### 🎯 What We Do
-            - **Compare** flight, hotel, and gift card redemptions
+            - **Convert** airline and hotel points into Rove miles
+            - **Compare** flight and hotel redemptions
             - **Calculate** cents per mile (CPM) for maximum value
             - **Recommend** the best redemption options
             - **Save** you time and money on travel
@@ -410,7 +410,7 @@ def main():
             st.markdown("""
             ### 🚀 How It Works
             1. **Enter** your miles balance and travel preferences
-            2. **Search** for flights, hotels, or gift cards
+            2. **Search** for flights or hotels
             3. **Compare** options by CPM value
             4. **Choose** the best redemption for you
             """)
@@ -489,7 +489,7 @@ def main():
                 st.metric("Hotel Options", results['detailed_analysis']['hotel_options'])
             
             with col4:
-                st.metric("Gift Card Options", results['detailed_analysis']['gift_card_options'])
+                st.metric("Ways to Pay", results['detailed_analysis']['ways_to_pay'])
             
             # Best overall recommendation
             if results['best_overall_recommendation']:
@@ -498,7 +498,8 @@ def main():
                 <div class="metric-card">
                     <h3>🏆 Best Overall Value</h3>
                     <p><strong>{best['description']}</strong></p>
-                    <p>Value: ${best['cash_value']:,.2f} | Miles: {best['miles_required']:,} | CPM: <span class="{get_cpm_color(best['cpm'])}">{best['cpm']:.2f}</span></p>
+                    <p>Value: ${best['cash_value']:,.2f} | Rove miles: {best['miles_required']:,} | CPM: <span class="{get_cpm_color(best['cpm'])}">{best['cpm']:.2f}</span></p>
+                    <p>{describe_payment(best)}</p>
                 </div>
                 """, unsafe_allow_html=True)
             
@@ -516,12 +517,24 @@ def main():
                             <div class="option-card">
                                 <h4>{i}. {option['description']}</h4>
                                 <p><strong>Value:</strong> ${option['cash_value']:,.2f} | 
-                                <strong>Miles:</strong> {option['miles_required']:,} | 
+                                <strong>Rove miles:</strong> {option['miles_required']:,} | 
                                 <strong>CPM:</strong> <span class="{get_cpm_color(option['cpm'])}">{option['cpm']:.2f}</span></p>
+                                <p>{describe_payment(option)}</p>
                             </div>
                             """, unsafe_allow_html=True)
+                            if len(option['ways_to_pay']) > 1:
+                                with st.expander(f"Compare all {len(option['ways_to_pay'])} ways to pay"):
+                                    st.table(pd.DataFrame([{
+                                        'Pay with': way['program'],
+                                        'Points': f"{way['points']:,}",
+                                        'Rove miles': f"{way['rove_miles']:,}",
+                                        'Taxes': f"${way['taxes']:.2f}",
+                                        'Cents per mile': f"{way['cpm']:.2f}"
+                                    } for way in option['ways_to_pay']]).set_index('Pay with'))
                     else:
                         st.info(f"No {label} redemption options found matching your filters.")
+                elif category == 'gift_cards':
+                    st.info("Gift cards aren't ranked yet, because we don't have Rove's prices for them in miles.")
                 else:
                     st.info(f"No {label} redemption options found in this section.")
     

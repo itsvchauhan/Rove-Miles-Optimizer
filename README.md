@@ -38,7 +38,24 @@ Found in our July 2025 fare research. **Given the same prices, our routing code 
 
 ## Then: is it worth your miles?
 
-Once you have your options, the app ranks flights, hotels and gift cards by what each mile is worth. The more a ticket would have cost in cash, the more each mile gets you.
+Rove miles can be spent directly, or moved to 22 airline and hotel programs that each set their own prices. To compare them, the app turns every price back into Rove miles:
+
+1. **Convert.** Multiply the program's price by its transfer ratio. 21 programs are 1 to 1, and Accor takes 1.5 Rove miles for each point.
+2. **Take off taxes.** You still pay these in cash, so they make the miles worth less.
+3. **Score.** (cash price − taxes) ÷ Rove miles = what each mile is worth.
+4. **Rank.** Drop anything you can't afford, then put the best value first.
+
+For example, take a $512 Delta business class ticket, with made-up award prices:
+
+| Pay with | Rove miles | Taxes | Each mile is worth |
+| --- | --- | --- | --- |
+| Virgin Atlantic Flying Club | 22,500 | $6 | **2.25¢** |
+| Air France-KLM Flying Blue | 27,500 | $6 | 1.84¢ |
+| Booking directly with Rove | 36,572 | $0 | 1.40¢ |
+
+Run `python main/conversion.py` to see every ratio and the full example. Ratios are from [Rove's website](https://www.rove.com/), checked in January 2027. Short-term transfer bonuses can be added in [`main/conversion.py`](main/conversion.py).
+
+The more a ticket would have cost in cash, the more each mile gets you.
 
 <img src="docs/animations/value.svg" alt="For the same 12,500 miles, a 189 dollar ticket is worth 1.51 cents a mile, a 249 dollar ticket 1.99 cents and a 312 dollar ticket 2.50 cents." width="100%">
 
@@ -48,9 +65,9 @@ Once you have your options, the app ranks flights, hotels and gift cards by what
 
 <img src="docs/screenshots/home.png" alt="The home screen with quick settings and an overview of how the app works" width="100%">
 
-**Search.** Enter a route, a hotel city and dates. Flights and hotels come back ranked by what each mile is worth, in cents per mile (CPM).
+**Search.** Enter a route, a hotel city and dates. Flights and hotels come back ranked by what each mile is worth, in cents per mile (CPM). Open a flight to compare every way to pay for it.
 
-<img src="docs/screenshots/search.png" alt="Search results for JFK to LAX: a best overall value, three flights and three hotels ranked by cents per mile" width="100%">
+<img src="docs/screenshots/search.png" alt="Search results for JFK to LAX: a best overall value, three flights and two hotels ranked by cents per mile, and a table comparing seven ways to pay for the first flight" width="100%">
 
 **Analysis.** Compare the options in a chart and see the route on a map.
 
@@ -76,7 +93,9 @@ This was a one-time snapshot from July 24, 2025. It ran against Amadeus's test s
 
 | Part | Status |
 | --- | --- |
-| Ranking flights, hotels and gift cards by value per mile | Working, with sample prices |
+| Converting Rove miles to 22 airline and hotel programs | Working, with Rove's real ratios |
+| Ranking flights and hotels by value per mile, after taxes | Working, with sample prices |
+| Ranking gift cards | Off for now. We only have the miles you earn for buying one, not what one costs in miles |
 | Charts, route map and savings calculator | Working |
 | Synthetic routing | Working on sample fares, not connected to the app yet |
 | Hidden city | Working on sample fares, not connected to the app yet |
@@ -138,6 +157,8 @@ The app waits 20 to 25 seconds on each flight and hotel search on purpose, to im
 | --- | --- |
 | [`main/app.py`](main/app.py) | The app itself |
 | [`main/algorithm.py`](main/algorithm.py) | Works out and ranks the value of each option |
+| [`main/conversion.py`](main/conversion.py) | Converts points to Rove miles and compares every way to pay |
+| [`tests/test_conversion.py`](tests/test_conversion.py) | Checks the conversion and ranking |
 | [`main/routing.py`](main/routing.py) | Synthetic routing and hidden city |
 | [`data_collector.py`](data_collector.py) | Collected flight offers into CSV and SQLite |
 
